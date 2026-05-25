@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NoteFlow - A spec-driven note-taking app with notebooks, rich text, and drawing.">
+    <title>NoteFlow — Your Digital Notebook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- 
+        NoteFlow - Built with Spec-Driven Development (OpenSpec)
+        See openspec/specs/ for complete system specifications
+        See openspec/changes/ for change history and audit trail
+    -->
+    <div id="app" class="app-container">
+        <!-- Sidebar: ref openspec/specs/notebooks/spec.md#sidebar-tree -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <rect width="28" height="28" rx="8" fill="url(#lg)"/>
+                        <path d="M8 9h12M8 14h8M8 19h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                        <defs><linearGradient id="lg" x1="0" y1="0" x2="28" y2="28">
+                            <stop stop-color="#6C63FF"/><stop offset="1" stop-color="#3B82F6"/>
+                        </linearGradient></defs>
+                    </svg>
+                    <span class="logo-text">NoteFlow</span>
+                </div>
+                <button id="toggle-sidebar" class="icon-btn" title="Toggle Sidebar">☰</button>
+            </div>
+            <div class="sidebar-actions">
+                <button id="new-notebook-btn" class="btn btn-primary">+ New Notebook</button>
+                <button id="search-btn" class="btn btn-ghost" title="Search (Ctrl+K)">🔍</button>
+            </div>
+            <nav id="notebook-tree" class="notebook-tree"></nav>
+        </aside>
+
+        <!-- Main Content: ref openspec/specs/core/spec.md -->
+        <main id="main-content" class="main-content">
+            <!-- Toolbar: ref openspec/specs/editor/spec.md#formatting-commands -->
+            <header id="toolbar" class="toolbar">
+                <div class="toolbar-left">
+                    <span id="current-page-title" class="page-title" contenteditable="true">Untitled Page</span>
+                </div>
+                <div class="toolbar-center" id="format-toolbar">
+                    <button class="tool-btn" data-command="bold" title="Bold"><strong>B</strong></button>
+                    <button class="tool-btn" data-command="italic" title="Italic"><em>I</em></button>
+                    <button class="tool-btn" data-command="underline" title="Underline"><u>U</u></button>
+                    <span class="toolbar-divider"></span>
+                    <select id="heading-select" class="tool-select">
+                        <option value="p">Paragraph</option>
+                        <option value="h1">Heading 1</option>
+                        <option value="h2">Heading 2</option>
+                        <option value="h3">Heading 3</option>
+                    </select>
+                    <span class="toolbar-divider"></span>
+                    <button class="tool-btn" data-command="insertUnorderedList" title="Bullets">• List</button>
+                    <button class="tool-btn" data-command="insertOrderedList" title="Numbers">1. List</button>
+                    <button class="tool-btn" data-command="formatBlock:pre" title="Code">&lt;/&gt;</button>
+                    <span class="toolbar-divider"></span>
+                    <input type="color" id="text-color" class="color-picker" value="#ffffff" title="Text Color">
+                </div>
+                <div class="toolbar-right">
+                    <!-- Mode Switch: ref openspec/specs/core/spec.md#application-modes -->
+                    <div class="mode-switch">
+                        <button id="mode-text" class="mode-btn active" title="Text Mode">📝</button>
+                        <button id="mode-draw" class="mode-btn" title="Draw Mode">🎨</button>
+                    </div>
+                    <span id="save-status" class="save-status">Saved ✓</span>
+                </div>
+            </header>
+
+            <!-- Draw Toolbar: ref openspec/specs/canvas/spec.md#controls -->
+            <div id="draw-toolbar" class="draw-toolbar hidden">
+                <button id="pen-tool" class="tool-btn active">✏️ Pen</button>
+                <button id="eraser-tool" class="tool-btn">🧹 Eraser</button>
+                <span class="toolbar-divider"></span>
+                <input type="color" id="pen-color" class="color-picker" value="#6C63FF">
+                <label class="brush-size-label">
+                    <input type="range" id="brush-size" min="1" max="20" value="3">
+                    <span id="brush-size-val">3px</span>
+                </label>
+                <span class="toolbar-divider"></span>
+                <button id="clear-canvas-btn" class="tool-btn">🗑️ Clear</button>
+            </div>
+
+            <div id="editor-area" class="editor-area">
+                <div id="text-editor" class="text-editor" contenteditable="true">
+                    <p>Start typing your notes here...</p>
+                </div>
+                <canvas id="draw-canvas" class="draw-canvas hidden"></canvas>
+            </div>
+
+            <div id="empty-state" class="empty-state">
+                <h2>Welcome to NoteFlow</h2>
+                <p>Create a notebook to get started</p>
+                <button id="empty-new-notebook" class="btn btn-primary">+ Create Notebook</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Search Modal: ref openspec/specs/search/spec.md -->
+    <div id="search-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content search-modal-content">
+            <input id="search-input" type="text" placeholder="Search pages..." autocomplete="off">
+            <div id="search-results" class="search-results"></div>
+        </div>
+    </div>
+
+    <div id="context-menu" class="context-menu hidden">
+        <button class="ctx-item" data-action="rename">Rename</button>
+        <button class="ctx-item" data-action="delete">Delete</button>
+        <button class="ctx-item" data-action="add-page">Add Page</button>
+    </div>
+
+    <!-- Module load order per openspec/AGENTS.md#architecture-rules -->
+    <script src="js/db.js"></script>
+    <script src="js/notebook.js"></script>
+    <script src="js/editor.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
